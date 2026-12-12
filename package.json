@@ -1,6 +1,6 @@
 {
   "name": "paraty_geoservices",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "description": "A reverse geocoding service library developed in TypeScript and Node.js.",
   "main": "dist/index.js",
   "module": "dist/esm/index.js",
