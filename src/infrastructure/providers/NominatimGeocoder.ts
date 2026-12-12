@@ -52,7 +52,14 @@ export class NominatimGeocoder implements ReverseGeocoder {
 			`${nominatimBase}/reverse?format=json`;
 		this.corsProxy = config.corsProxy ?? null;
 		this.enableCorsFallback = config.enableCorsFallback ?? false;
-		this.fetchFn = config.fetchFn ?? fetch;
+		// Wrap so fetch is always invoked as a plain function. Storing the bare
+		// global (or an injected `window.fetch`) and calling `this.fetchFn(url)`
+		// would set its receiver to this instance, which browsers reject with
+		// "TypeError: Failed to execute 'fetch' on 'Window': Illegal invocation".
+		const injectedFetch = config.fetchFn;
+		this.fetchFn = injectedFetch
+			? (input, init) => injectedFetch(input, init)
+			: (input, init) => fetch(input, init);
 		this.legacyFetchManager = config.legacyFetchManager ?? null;
 	}
 
