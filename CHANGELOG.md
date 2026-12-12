@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.6] - 2026-12-11
+
+### Fixed
+
+- `NominatimGeocoder` now calls `fetch` as a plain function instead of as a method of the geocoder instance. In browsers the old `this.fetchFn(url)` call failed with `TypeError: Failed to execute 'fetch' on 'Window': Illegal invocation`, so `createReverseGeocoderService()` lookups without a legacy fetch manager never reached Nominatim. An injected `fetchFn` such as `window.fetch` is also called unbound now.
+- `test/infrastructure/providers/NominatimGeocoder.test.ts` adds regression tests with a browser-like `fetch` stub that rejects any receiver other than `globalThis`.
+
 ## [1.6.5] - 2026-05-17
 
 ### Added

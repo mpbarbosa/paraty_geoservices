@@ -106,4 +106,47 @@ describe('NominatimGeocoder', () => {
 			}),
 		);
 	});
+
+	// Browsers' window.fetch throws when its `this` is anything other than the
+	// global object (or undefined). Node's fetch does not check, so emulate the
+	// browser's receiver check here.
+	function makeBrowserLikeFetch(receivers: unknown[]): typeof fetch {
+		return function (this: unknown): Promise<Response> {
+			receivers.push(this);
+			if (this !== undefined && this !== globalThis) {
+				return Promise.reject(
+					new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation"),
+				);
+			}
+			return Promise.resolve({
+				ok: true,
+				json: async () => ({
+					address: { city: 'Belo Horizonte', country: 'Brazil', country_code: 'br' },
+				}),
+			} as Response);
+		} as typeof fetch;
+	}
+
+	test('default fetch is called unbound, like a browser requires (no "Illegal invocation")', async () => {
+		const receivers: unknown[] = [];
+		global.fetch = makeBrowserLikeFetch(receivers);
+
+		const geocoder = new NominatimGeocoder();
+		const result = await geocoder.reverseGeocode(-19.92, -43.94);
+
+		expect(result.city).toBe('Belo Horizonte');
+		expect(receivers).toHaveLength(1);
+		expect(receivers[0] === undefined || receivers[0] === globalThis).toBe(true);
+	});
+
+	test('injected fetchFn (e.g. window.fetch) is also called unbound', async () => {
+		const receivers: unknown[] = [];
+
+		const geocoder = new NominatimGeocoder({ fetchFn: makeBrowserLikeFetch(receivers) });
+		const result = await geocoder.reverseGeocode(-19.92, -43.94);
+
+		expect(result.city).toBe('Belo Horizonte');
+		expect(receivers).toHaveLength(1);
+		expect(receivers[0] === undefined || receivers[0] === globalThis).toBe(true);
+	});
 });
