@@ -11,22 +11,41 @@
 import type { GeoAddress } from '../../domain/entities/GeoAddress';
 import type { AwsReverseGeocodeResponse } from './AwsGeocoder';
 /**
- * Parses a label string from the AWS address response into a street name and
- * optional neighborhood.
+ * Whether a label segment reads as a street: it starts with a Brazilian
+ * street type ("Rua", "Av.", "Praça", …) or is a highway code ("BR-116").
  *
- * The label format is typically: `"Street [Number], Neighborhood, Municipality, PostalCode, Country"`.
- * This function strips the street number from the street name when present and
- * identifies the neighborhood candidate in the second label segment, skipping
- * segments that look like postal codes or are equal to the municipality name.
+ * @param segment - One comma-separated segment of an AWS label.
+ * @returns `true` for a street, `false` for anything else (e.g. a place name).
+ */
+export declare function isStreetLike(segment: string): boolean;
+/**
+ * Parses a label string from the AWS address response into a street, a
+ * neighborhood and, for point-of-interest results, the place name.
+ *
+ * AWS builds the label from the most specific feature outwards, so a point of
+ * interest comes **before** its street:
+ *
+ * ```text
+ * Rua Eloi Cerqueira 206, Belém, São Paulo, 03062-010, BRA          (address)
+ * Bella Shoes, Rua Fernandes Vieira 201, Belém, São Paulo, …, BRA   (place + street)
+ * Movelstore, Sé, São Paulo, 01016-000, BRA                         (place, no street)
+ * ```
+ *
+ * The place name is returned as `referencePlaceName`, never as the street.
+ * Country, postal code and municipality are peeled off the end; the segment
+ * left just before the municipality is the neighborhood candidate, and
+ * complements such as "Casa 1" are skipped. A single segment that is not
+ * recognisably a street is still returned as the street.
  *
  * @param label         - Raw label string from the AWS address response.
- * @param addressNumber - Street number to strip from the label, if any.
- * @param municipality  - Municipality name used to detect and skip that segment.
- * @returns Parsed `street` and `neighborhood` values (both may be `null`).
+ * @param addressNumber - Street number to strip from the street, if any.
+ * @param municipality  - Municipality name used to find the end of the street part.
+ * @returns Parsed `street`, `neighborhood` and `referencePlaceName` (each may be `null`).
  */
 export declare function parseLabel(label: unknown, addressNumber: unknown, municipality: unknown): {
     street: string | null;
     neighborhood: string | null;
+    referencePlaceName: string | null;
 };
 /**
  * Resolves a Brazilian state full name to its two-letter abbreviation (sigla).

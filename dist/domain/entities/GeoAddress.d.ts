@@ -5,6 +5,7 @@
  * @since 1.2.5
  * @author Marcelo Pereira Barbosa
  */
+import type { GeoReferencePlace } from './GeoReferencePlace';
 /**
  * A standardized, provider-agnostic address returned by any reverse geocoder.
  *
@@ -32,5 +33,13 @@ export interface GeoAddress {
     postalCode: string | null;
     /** Country name. */
     country: string;
+    /**
+     * Point of interest the position resolved to, kept apart from `street`.
+     * `null` when the result is a plain address; absent when the provider does
+     * not report places.
+     *
+     * @since 1.7.0
+     */
+    referencePlace?: GeoReferencePlace | null;
 }
 //# sourceMappingURL=GeoAddress.d.ts.map
