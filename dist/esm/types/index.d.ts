@@ -9,6 +9,7 @@
  * @author Marcelo Pereira Barbosa
  */
 export type { GeoAddress } from './domain/entities/GeoAddress';
+export type { GeoReferencePlace } from './domain/entities/GeoReferencePlace';
 export type { GeoPosition } from './domain/entities/GeoPosition';
 export type { GeoPositionError } from './domain/entities/GeoPositionError';
 export type { GeoPositionOptions } from './domain/entities/GeoPositionOptions';

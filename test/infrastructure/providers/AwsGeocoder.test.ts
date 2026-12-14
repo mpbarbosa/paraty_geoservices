@@ -103,8 +103,9 @@ describe('AwsGeocoder', () => {
 
       const result = await geocoder.reverseGeocode(-23.55052, -46.633309);
 
+      // "Movelstore" is a point of interest, not a street.
       expect(result).toEqual({
-        street: 'Movelstore',
+        street: null,
         streetNumber: null,
         complement: null,
         neighborhood: 'Sé',
@@ -114,6 +115,7 @@ describe('AwsGeocoder', () => {
         stateCode: 'SP',
         postalCode: '01016-000',
         country: 'Brasil',
+        referencePlace: { name: 'Movelstore' },
       });
     });
 
@@ -154,6 +156,7 @@ describe('AwsGeocoder', () => {
         stateCode: null,
         postalCode: null,
         country: 'Brasil',
+        referencePlace: null,
       });
     });
 
