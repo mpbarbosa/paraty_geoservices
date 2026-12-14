@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
 ### Fixed
 
 - `AwsAddressMapper.parseLabel` no longer returns a point-of-interest name as the street. AWS Location labels put the place before its street (`"Bella Shoes, Rua Fernandes Vieira 201, Belém, São Paulo, 03059-023, BRA"`), so `toGeoAddress()` and `AwsGeocoder` reported `street: "Bella Shoes"`. The parser now recognises streets by Brazilian street type (Rua, R., Av., Praça, Largo, BR-116, …) or house number. It returns the place name separately, strips an interpolated number range that contains `addressNumber` ("Rua Toledo Barbosa 625-659"), and picks the neighborhood just before the municipality, skipping complements such as "Casa 1". A place with no street (`"Movelstore, Sé, …"`) now yields `street: null`.
